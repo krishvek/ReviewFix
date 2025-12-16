@@ -1,0 +1,110 @@
+Here’s a concrete 30‑day task breakdown you can paste into GitHub Issues (with labels + acceptance criteria) to ship ReviewFix AI as a demoable, sellable MVP using FastAPI + Streamlit. FastAPI + Streamlit is a proven “rapid MVP” combo (Streamlit for UI speed, FastAPI for backend logic). [1][2]
+
+## Repo setup (labels)
+
+Create labels once:
+- `area:backend`, `area:frontend`, `area:nlp`, `area:llm`, `area:db`, `area:pdf`, `area:ops`
+- `prio:P0`, `prio:P1`, `prio:P2`
+- `status:blocked`, `status:needs-review`
+
+(Keep P0 = must ship by Day 30.)
+
+## Day 1–7 (Week 1): Foundations
+
+**Issue 1 (P0) — Define v1 review schema + fixtures** (`area:nlp`)  
+Acceptance: a `reviews.csv` example + `Review` dataclass/pydantic model with fields: `id, platform, rating, text, date(optional)`.  
+
+**Issue 2 (P0) — Project skeleton + tooling** (`area:ops`)  
+Acceptance: repo with `backend/` (FastAPI), `app/` (Streamlit), `core/` (nlp pipeline), `requirements.txt/pyproject`, `.env.example`, pre-commit optional.  
+
+**Issue 3 (P0) — CSV ingest + validation pipeline** (`area:backend`)  
+Acceptance: FastAPI endpoint `POST /ingest/csv` that loads CSV, validates required columns, stores normalized rows in SQLite.  
+
+**Issue 4 (P0) — Baseline sentiment + rating normalization** (`area:nlp`)  
+Acceptance: for each review, compute `sentiment_label` and `sentiment_score`, store in DB; output sanity-check page showing distribution.  
+
+**Issue 5 (P0) — Simple issue extraction v0 (keywords/phrases)** (`area:nlp`)  
+Acceptance: extract top phrases per review (KeyBERT or similar), store `review_keywords` table; manual check looks “reasonable” on 50 reviews.  
+
+## Day 8–14 (Week 2): Intelligence (clustering + ranking)
+
+**Issue 6 (P0) — Embeddings + clustering** (`area:nlp`)  
+Acceptance: create embeddings (sentence-transformers) and cluster reviews/issues (e.g., HDBSCAN/KMeans); store `cluster_id` per review.  
+
+**Issue 7 (P0) — Cluster labeling** (`area:nlp`)  
+Acceptance: each cluster has a short human-readable label (top n keywords or LLM label) stored in `clusters` table.  
+
+**Issue 8 (P0) — Impact scoring model v1** (`area:nlp`)  
+Acceptance: compute an `impact_score` per cluster using a transparent formula (e.g., volume × negativity × recency × avg rating delta); show top 10 clusters.  
+
+**Issue 9 (P0) — “What to fix this week” generator (non-LLM baseline)** (`area:nlp`)  
+Acceptance: deterministic weekly action list from top clusters (template text), so product works even if LLM key is missing.  
+
+**Issue 10 (P1) — Manual evaluation notebook / script** (`area:nlp`)  
+Acceptance: script that prints clusters + representative reviews; you can quickly QA outputs (helps iteration).  
+
+## Day 15–21 (Week 3): Action + replies + closed loop
+
+**Issue 11 (P0) — LLM wrapper + prompt templates** (`area:llm`)  
+Acceptance: single module that can call OpenAI/Claude, with hard token limits and retry; prompt templates versioned in `/prompts`.  
+
+**Issue 12 (P0) — Action plan via LLM (with guardrails)** (`area:llm`)  
+Acceptance: given top clusters + sample reviews, LLM returns 3–7 actions in JSON (title, why, steps, expected impact); fall back to Issue 9 if LLM fails.  
+
+**Issue 13 (P0) — Reply generation for new negative reviews** (`area:llm`)  
+Acceptance: input review + business tone settings → output reply draft; must include: apology/thanks, acknowledgement, resolution path, invite offline contact.  
+
+**Issue 14 (P0) — Issue tracking (Open → Fixed)** (`area:db`)  
+Acceptance: DB tables for `issues` (clusters) with status + timestamps; Streamlit toggle to mark Fixed.  
+
+**Issue 15 (P0) — Closed-loop follow-up reply drafts** (`area:llm`)  
+Acceptance: when an issue is marked Fixed, system finds past reviews mapped to that issue and generates a follow-up reply draft referencing the improvement (without overpromising).  
+
+## Day 22–30 (Week 4): UI, PDF, demo, outreach
+
+**Issue 16 (P0) — Streamlit: upload + project creation flow** (`area:frontend`)  
+Acceptance: user can upload CSV, see “import success,” and land on dashboard.  
+
+**Issue 17 (P0) — Streamlit: Insights dashboard** (`area:frontend`)  
+Acceptance: pages/tabs for (a) sentiment overview (b) top issues (c) issue details with example reviews (d) recommended weekly plan.  
+
+**Issue 18 (P0) — Streamlit: Replies inbox** (`area:frontend`)  
+Acceptance: list negative reviews → “Generate reply” → editable text box → “Mark as approved” (no autoposting).  
+
+**Issue 19 (P0) — PDF report generation (HTML → PDF)** (`area:pdf`)  
+Acceptance: click “Generate PDF” downloads a branded PDF; WeasyPrint supports generating PDFs from HTML strings in Python, which keeps layout flexible. [3][4]
+
+**Issue 20 (P1) — Demo dataset + canned salon demo** (`area:ops`)  
+Acceptance: one polished demo account: “Salon X” with 200–300 reviews and a great-looking PDF + dashboard screenshots.  
+
+**Issue 21 (P1) — Deploy to Render/Railway** (`area:ops`)  
+Acceptance: public URL, environment variables set, basic auth or password gate.  
+
+**Issue 22 (P1) — Outreach pack** (`area:ops`)  
+Acceptance: 1-page landing (or Notion), 1 cold DM script, 1 “free audit” offer PDF, and a Loom walkthrough.  
+
+If you answer these two questions, the issues can be tightened even more (naming, schema, prompts, and the exact scoring formula):
+1) For v1, are you targeting only Google reviews, or “any CSV from anywhere”?  
+2) Do you want the MVP to be “report-first” (PDF is primary) or “dashboard-first” (Streamlit is primary)?
+
+Sources
+[1] Streamlit + FastAPI: A New Approach for Rapidly Building and ... https://www.ifb.me/en/blog/en/ai/streamlitfastapi-kua
+[2] Prototyping a ML Application with Streamlit, FastAPI and ... https://github.com/mafda/ml_with_fastapi_and_streamlit
+[3] Python PDF Generation from HTML with WeasyPrint - DEV Community https://dev.to/bowmanjd/python-pdf-generation-from-html-with-weasyprint-538h
+[4] Convert HTML to PDF in Python with 5 Popular Libraries ... https://apitemplate.io/blog/how-to-convert-html-to-pdf-using-python/
+[5] 30 Days of Streamlit #30DaysOfStreamlit - GitHub https://github.com/zkan/30DaysOfStreamlit
+[6] Streamlit • A faster way to build and share data apps https://streamlit.io
+[7] My Experience Building A FastAPI + Streamlit App - Pybites https://pybit.es/articles/my-experience-building-a-fastapi-streamlit-app/
+[8] AI MVP Development: Timeline, Cost & Tech Stack Guide - Zestminds https://www.zestminds.com/blog/ai-mvp-development-cost-timeline-tech-stack/
+[9] Review Analysis: AI Tools & Process for Sentiment & ... https://www.unwrangle.com/blog/review-analysis/
+[10] 23 Best Customer Review Management Software of 2025 https://thecxlead.com/tools/best-customer-review-management-software/
+[11] Convert html file to pdf using weasyprint python https://stackoverflow.com/questions/76676360/convert-html-file-to-pdf-using-weasyprint-python
+[12] Building a Real-time Dashboard with FastAPI and Svelte https://testdriven.io/blog/fastapi-svelte/
+[13] The 7 best review management softwares of 2025 https://www.loyoly.io/blog/best-review-management-software
+[14] Create your own applications with Streamlit, FastAPI and Docker​ https://tsourget.fr/posts/other/create-your-own-app/
+[15] Review Management Software for SaaS Companies https://www.reviewflowz.com/review-management-for-saas
+[16] How to Generate PDFs in Python: 8 Tools Compared (Updated for ... https://templated.io/blog/generate-pdfs-in-python-with-libraries/
+[17] Introduction to Building AI-Powered Apps with Streamlit and FastAPI https://dev.to/cypriantinasheaarons/introduction-to-building-ai-powered-apps-with-streamlit-and-fastapi-73d
+[18] Features of the Best Review Management Software https://famepilot.com/features-of-the-best-review-management-software-2/
+[19] How to convert HTML to PDF using weasyprint python https://stackoverflow.com/questions/68053259/how-to-convert-html-to-pdf-using-weasyprint-python
+[20] AI MVP Development: A Basic Guide - Upsilon https://www.upsilonit.com/blog/ai-mvp-development-a-basic-guide

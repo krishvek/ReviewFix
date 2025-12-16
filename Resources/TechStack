@@ -1,0 +1,9 @@
+
+Python 3.10+
+FastAPI (backend API)
+Streamlit (simple UI)
+SQLite (DB for MVP)
+Local NLP: transformers, sentence-transformers, scikit-learn, keybert
+LLM API: OpenAI or Claude (for action plan + replies)
+PDF: reportlab (or weasyprint)
+Hosting: Render (free) or Railway (~$5/mo)
